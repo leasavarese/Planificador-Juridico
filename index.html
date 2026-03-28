@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Est. Savarese">
+<meta name="theme-color" content="#0a0b0d">
+<title>Planificador Jurídico | Estudio Savarese</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- PWA Manifest inline -->
+<script>
+// Create and inject manifest dynamically
+const manifest = {
+  name: "Planificador Jurídico - Estudio Savarese",
+  short_name: "Est. Savarese",
+  description: "Planificador jurídico profesional",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#0a0b0d",
+  theme_color: "#0a0b0d",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%230f1115'/><text x='96' y='130' font-size='100' text-anchor='middle' fill='%23c9a84c'>⚖</text></svg>", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%230f1115'/><text x='256' y='360' font-size='280' text-anchor='middle' fill='%23c9a84c'>⚖</text></svg>", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest';
+link.href = manifestURL;
+document.head.appendChild(link);
+</script>
+
+<style>
+  :root {
+    --bg-0: #0a0b0d;
+    --bg-1: #0f1115;
+    --bg-2: #141720;
+    --bg-3: #1c2030;
+    --bg-4: #242840;
+    --border: rgba(255,255,255,0.07);
+    --border-h: rgba(255,255,255,0.13);
+    --gold: #c9a84c;
+    --gold-dim: #8a6d2f;
+    --gold-glow: rgba(201,168,76,0.15);
+    --gold-soft: rgba(201,168,76,0.08);
+    --text-1: #e8e6e0;
+    --text-2: #9a9690;
+    --text-3: #5a5850;
+    --accent-blue: #4a7fa5;
+    --accent-red: #a54a4a;
+    --accent-green: #4a8a5f;
+    --nav-h: 64px;
+    --header-h: 56px;
+    --radius: 10px;
+    --transition: 0.18s ease;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+
+  body {
+    background: var(--bg-0);
+    color: var(--text-1);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    height: var(--header-h);
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .logo-icon {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--gold);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .header-actions { display: flex; gap: 6px; }
+
+  .btn-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-icon:active { background: var(--gold-soft); color: var(--gold); }
+
+  /* ─── MAIN SCROLL ─── */
+  .app-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-top: var(--header-h);
+    padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 8px);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  /* ─── PAGES ─── */
+  .page { display: none; padding: 16px; animation: fadeIn 0.2s ease; min-height: 100%; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ─── BOTTOM NAV ─── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: calc(var(--nav-h) + var(--safe-bottom));
+    background: var(--bg-1);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 6px;
+    padding-bottom: var(--safe-bottom);
+    z-index: 100;
+    backdrop-filter: blur(16px);
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 4px;
+    cursor: pointer;
+    transition: var(--transition);
+    -webkit-tap-highlight-color: transparent;
+    color: var(--text-3);
+    font-size: 0.58rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    position: relative;
+    border-radius: 8px;
+    margin: 0 2px;
+  }
+
+  .nav-item .nav-icon { font-size: 1.25rem; line-height: 1; }
+  .nav-item:active { background: var(--bg-2); }
+  .nav-item.active { color: var(--gold); }
+  .nav-item.active .nav-icon { transform: scale(1.1); }
+
+  /* ─── MORE MENU ─── */
+  .more-menu {
+    position: fixed;
+    bottom: calc(var(--nav-h) + var(--safe-bottom) + 8px);
+    left: 8px; right: 8px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 8px;
+    z-index: 200;
+    display: none;
+    animation: slideUp 0.2s ease;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+  }
+
+  .more-menu.open { display: block; }
+
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .more-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--text-1);
+    font-size: 0.9rem;
+    transition: var(--transition);
+  }
+
+  .more-menu-item:active { background: var(--bg-3); }
+  .more-menu-item .mi-icon { font-size: 1.2rem; width: 28px; text-align: center; }
+  .more-menu-item.active-item { color: var(--gold); background: var(--gold-soft); }
+
+  .more-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 190;
+    display: none;
+  }
+  .more-overlay.open { display: block; }
+
+  /* ─── STAT CARDS ─── */
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+
+  .stat-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold-dim);
+  }
+
+  .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+  .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 500; color: var(--gold); line-height: 1; }
+
+  /* ─── PAGE TITLES ─── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+
+  .page-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--text-1);
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    color: var(--text-2);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: var(--transition);
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+
+  .btn:active { border-color: var(--border-h); color: var(--text-1); background: var(--bg-3); }
+
+  .btn-primary { background: var(--gold-soft); border-color: var(--gold-dim); color: var(--gold); }
+  .btn-primary:active { background: var(--gold-glow); }
+
+  .btn-danger { background: rgba(165,74,74,0.1); border-color: rgba(165,74,74,0.3); color: #c97070; }
+  .btn-danger:active { background: rgba(165,74,74,0.2); }
+
+  .btn-sm { padding: 5px 10px; font-size: 0.72rem; }
+
+  .btn-fab {
+    position: fixed;
+    bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+    right: 16px;
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    background: var(--gold-soft);
+    border: 1.5px solid var(--gold-dim);
+    color: var(--gold);
+    font-size: 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    z-index: 50;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    transition: var(--transition);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-fab:active { background: var(--gold-glow); transform: scale(0.95); }
+
+  /* ─── CARDS (mobile list style) ─── */
+  .card-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .m-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    position: relative;
+    transition: var(--transition);
+  }
+
+  .m-card:active { border-color: var(--border-h); }
+
+  .m-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .m-card-sub {
+    font-size: 0.78rem;
+    color: var(--text-2);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .m-card-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-3);
+    letter-spacing: 0.04em;
+  }
+
+  .m-card-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ─── BADGES ─── */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.67rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .badge-green { background: rgba(74,138,95,0.15); color: #6abf8a; border: 1px solid rgba(74,138,95,0.3); }
+  .badge-amber { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-dim); }
+  .badge-red { background: rgba(165,74,74,0.12); color: #c97070; border: 1px solid rgba(165,74,74,0.3); }
+  .badge-blue { background: rgba(74,127,165,0.12); color: #7aafc9; border: 1px solid rgba(74,127,165,0.3); }
+
+  /* ─── SECTION DIVIDER ─── */
+  .section-divider { margin: 18px 0 12px; display: flex; align-items: center; gap: 10px; }
+  .section-divider-label { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 500; color: var(--text-1); white-space: nowrap; }
+  .section-divider-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* ─── CALENDAR ─── */
+  .calendar-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
+
+  .calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .calendar-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  .cal-nav {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    -webkit-tap-highlight-color: transparent;
+    min-width: 44px; min-height: 36px;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--bg-0);
+  }
+
+  .cal-day {
+    padding: 6px 2px;
+    text-align: center;
+    font-size: 0.75rem;
+    min-height: 38px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    color: var(--text-2);
+  }
+
+  .cal-day:nth-child(7n) { border-right: none; }
+
+  .cal-day.day-header {
+    background: var(--bg-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    min-height: auto;
+    padding: 6px 2px;
+  }
+
+  .cal-day.has-event { color: var(--gold); font-weight: 500; }
+
+  .event-dot {
+    position: absolute;
+    bottom: 3px;
+    right: 50%;
+    transform: translateX(50%);
+    width: 5px; height: 5px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  /* ─── FORMS — SHEET STYLE ─── */
+  .sheet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 400;
+    display: none;
+    align-items: flex-end;
+  }
+
+  .sheet-overlay.open { display: flex; }
+
+  .sheet {
+    width: 100%;
+    background: var(--bg-1);
+    border-radius: 20px 20px 0 0;
+    padding: 0;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    animation: sheetUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .sheet-handle {
+    display: flex;
+    justify-content: center;
+    padding: 12px 0 4px;
+    flex-shrink: 0;
+  }
+
+  .sheet-handle::after {
+    content: '';
+    width: 40px; height: 4px;
+    background: var(--border-h);
+    border-radius: 2px;
+  }
+
+  .sheet-header {
+    padding: 8px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .sheet-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--gold);
+  }
+
+  .sheet-body {
+    overflow-y: auto;
+    padding: 16px 20px;
+    flex: 1;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sheet-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    padding-bottom: calc(12px + var(--safe-bottom));
+    background: var(--bg-1);
+  }
+
+  /* ─── FORM ELEMENTS ─── */
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+
+  label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  input[type=text], input[type=email], input[type=number], input[type=date],
+  select, textarea {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 12px;
+    color: var(--text-1);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 300;
+    transition: var(--transition);
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold-dim);
+    background: var(--bg-3);
+  }
+
+  textarea { min-height: 80px; resize: vertical; }
+  select option { background: var(--bg-2); }
+
+  input[type=checkbox] {
+    width: 18px; height: 18px;
+    accent-color: var(--gold);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .monto-row { display: flex; gap: 0; }
+  .monto-prefix {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-right: none;
+    padding: 11px 12px;
+    color: var(--gold);
+    border-radius: 8px 0 0 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    display: flex; align-items: center;
+    flex-shrink: 0;
+  }
+  .monto-row input { border-radius: 0 8px 8px 0; }
+
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+
+  /* ─── AGENDA ─── */
+  .dia-agenda { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 10px; }
+
+  .fecha-agenda {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    background: var(--bg-2);
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+  }
+
+  .eventos-agenda { padding: 8px 12px; }
+
+  .evento-agenda {
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    background: var(--bg-2);
+    border-left: 2px solid var(--gold-dim);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.8rem;
+  }
+
+  .evento-agenda p { margin: 2px 0; color: var(--text-2); }
+  .evento-agenda strong { color: var(--text-1); }
+  .sin-eventos { font-size: 0.75rem; color: var(--text-3); font-style: italic; padding: 4px 0; }
+
+  /* ─── CASO DETALLE CARDS ─── */
+  .caso-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .caso-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .caso-card-meta { font-size: 0.78rem; color: var(--text-2); margin-bottom: 8px; }
+  .caso-card-meta span { color: var(--text-3); font-size: 0.65rem; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; display: block; }
+  .caso-card-detalle { font-size: 0.8rem; color: var(--text-2); line-height: 1.6; margin-bottom: 10px; }
+
+  /* ─── SEARCH BAR ─── */
+  .search-bar {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text-1);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    width: 100%;
+    margin-bottom: 14px;
+    -webkit-appearance: none;
+    min-height: 44px;
+  }
+
+  .search-bar:focus { outline: none; border-color: var(--gold-dim); }
+
+  /* ─── FILTROS ─── */
+  .filtros-row { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
+  .filtros-row::-webkit-scrollbar { display: none; }
+
+  .filtro-btn {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    color: var(--text-2);
+    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 36px;
+  }
+
+  .filtro-btn.active { background: var(--gold-soft); border-color: var(--gold-dim); color: var(--gold); }
+
+  /* ─── TOAST ─── */
+  #toast {
+    position: fixed;
+    bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: var(--bg-2);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    z-index: 9000;
+    opacity: 0;
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ─── MODAL (full overlay for complex forms) ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 500;
+    display: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-overlay.open { display: block; }
+
+  .modal-box {
+    background: var(--bg-1);
+    margin: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: calc(16px + var(--safe-bottom));
+  }
+
+  .modal-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg-1);
+    z-index: 1;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--gold);
+  }
+
+  .modal-body { padding: 16px 20px; }
+
+  .modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    padding-bottom: calc(12px + var(--safe-bottom));
+    background: var(--bg-1);
+    border-radius: 0 0 16px 16px;
+  }
+
+  .section-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 10px;
+    margin-top: 16px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .docs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .doc-check-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-1);
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .causa-status-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-green { background: #4a8a5f; }
+  .dot-amber { background: var(--gold); }
+  .dot-red { background: #a54a4a; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-3);
+    font-style: italic;
+    font-size: 0.85rem;
+  }
+
+  .empty-state-icon { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.4; }
+
+  /* Install prompt */
+  .install-banner {
+    position: fixed;
+    top: var(--header-h);
+    left: 8px; right: 8px;
+    background: var(--bg-2);
+    border: 1px solid var(--gold-dim);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 80;
+    font-size: 0.78rem;
+    color: var(--text-1);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+
+  .install-banner.show { display: flex; }
+  .install-banner-text { flex: 1; line-height: 1.4; }
+  .install-banner-text strong { color: var(--gold); display: block; font-size: 0.82rem; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg-0); }
+  ::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 2px; }
+
+  /* Larger touch targets */
+  @media (max-width: 380px) {
+    .stat-value { font-size: 1.8rem; }
+    .page { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="install-banner">
+  <div class="install-banner-text">
+    <strong>⚖ Instalar App</strong>
+    Agregá el planificador a tu pantalla de inicio
+  </div>
+  <button class="btn btn-primary btn-sm" id="btn-install">Instalar</button>
+  <button class="btn btn-sm" id="btn-install-dismiss" style="padding:5px 8px;">✕</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚖</div>
+    Est. Savarese
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="exportarTodo()" title="Guardar datos">⬇</button>
+    <label class="btn-icon" style="cursor:pointer;" title="Cargar datos">
+      ⬆
+      <input type="file" accept="application/json" style="display:none;" onchange="importarTodo(this)">
+    </label>
+  </div>
+</header>
+
+<!-- MAIN BODY -->
+<div class="app-body">
+
+  <!-- ══ INICIO ══ -->
+  <div id="page-inicio" class="page active">
+    <div class="page-header">
+      <div class="page-title">Resumen</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--text-3);" id="header-date"></div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label">Clientes</div>
+        <div class="stat-value" id="stat-clientes">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Reuniones</div>
+        <div class="stat-value" id="stat-reuniones">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tareas Pend.</div>
+        <div class="stat-value" id="stat-tareas">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Presupuestos</div>
+        <div class="stat-value" id="stat-presupuestos">0</div>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="section-divider-label">Próximas Audiencias</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="calendar-wrap">
+      <div class="calendar-header">
+        <button class="cal-nav" id="prev-month">←</button>
+        <div class="calendar-title" id="current-month">MARZO 2026</div>
+        <button class="cal-nav" id="next-month">→</button>
+      </div>
+      <div class="calendar-grid" id="calendar-grid"></div>
+    </div>
+
+    <div class="section-divider">
+      <div class="section-divider-label">Tareas Pendientes</div>
+      <div class="section-divider-line"></div>
+    </div>
+    <div id="inicio-tareas-list"></div>
+
+    <div class="section-divider">
+      <div class="section-divider-label">Próximas Reuniones</div>
+      <div class="section-divider-line"></div>
+    </div>
+    <div id="inicio-reuniones-list"></div>
+  </div>
+
+  <!-- ══ CLIENTES ══ -->
+  <div id="page-clientes" class="page">
+    <div class="page-header">
+      <div class="page-title">Clientes</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" onclick="exportCSV(clientes,['nombre','tipo','contacto','email','estado'],'clientes')">CSV</button>
+      </div>
+    </div>
+    <input type="text" class="search-bar" id="clientes-buscar" placeholder="🔍  Buscar cliente...">
+    <div class="card-list" id="clientes-list"></div>
+  </div>
+
+  <!-- ══ DETALLE DE CASOS ══ -->
+  <div id="page-detalle-casos" class="page">
+    <div class="page-header">
+      <div class="page-title">Casos</div>
+      <button class="btn btn-sm" onclick="exportCSV(detalleCasos,['nombre','servicio','estado','contacto','email','detalle'],'detalle_casos')">CSV</button>
+    </div>
+    <input type="text" class="search-bar" id="casos-buscar" placeholder="🔍  Buscar caso...">
+    <div id="detalle-casos-container"></div>
+  </div>
+
+  <!-- ══ REUNIONES ══ -->
+  <div id="page-reuniones" class="page">
+    <div class="page-header">
+      <div class="page-title">Reuniones</div>
+      <button class="btn btn-sm" onclick="exportCSV(reuniones,['fecha','cliente','hora','modalidad','observaciones'],'reuniones')">CSV</button>
+    </div>
+    <input type="text" class="search-bar" id="reuniones-buscar" placeholder="🔍  Buscar reunión...">
+    <div class="card-list" id="reuniones-list"></div>
+  </div>
+
+  <!-- ══ TAREAS ══ -->
+  <div id="page-tareas" class="page">
+    <div class="page-header">
+      <div class="page-title">Tareas</div>
+      <button class="btn btn-sm" onclick="exportCSV(tareas.map(t=>({...t,completada:t.completada?'Si':'No'})),['cliente','descripcion','prioridad','resena','completada'],'tareas')">CSV</button>
+    </div>
+    <div class="filtros-row">
+      <button class="filtro-btn active" data-filtro-tarea="todas">Todas</button>
+      <button class="filtro-btn" data-filtro-tarea="pendientes">Pendientes</button>
+      <button class="filtro-btn" data-filtro-tarea="completadas">Completadas</button>
+      <button class="filtro-btn" data-filtro-tarea="alta">🔴 Alta</button>
+      <button class="filtro-btn" data-filtro-tarea="media">🟡 Media</button>
+    </div>
+    <div class="card-list" id="tareas-list"></div>
+  </div>
+
+  <!-- ══ MÁS (agenda, presupuestos, causas) – rendered as single scroll ══ -->
+  <div id="page-agenda" class="page">
+    <div class="page-header"><div class="page-title">Agenda Semanal</div></div>
+    <div id="agenda-semanal"></div>
+  </div>
+
+  <div id="page-presupuestos" class="page">
+    <div class="page-header">
+      <div class="page-title">Presupuestos</div>
+      <button class="btn btn-sm" onclick="exportCSV(presupuestos,['nombre','servicio','presupuesto','moneda','monto','pago','acreditado'],'presupuestos')">CSV</button>
+    </div>
+    <div class="card-list" id="presupuestos-list"></div>
+  </div>
+
+  <div id="page-causas" class="page">
+    <div class="page-header"><div class="page-title">Causas</div></div>
+    <input type="text" class="search-bar" id="causas-buscar" placeholder="🔍  Buscar causa...">
+    <div class="filtros-row">
+      <button class="filtro-btn active" data-filtro-causa="todas">Todas</button>
+      <button class="filtro-btn" data-filtro-causa="amparo">Amparos</button>
+      <button class="filtro-btn" data-filtro-causa="ordinaria">Ordinarias</button>
+      <button class="filtro-btn" data-filtro-causa="incumplida">🔴 Incumplidas</button>
+      <button class="filtro-btn" data-filtro-causa="sin-cautelar">🟡 Sin Cautelar</button>
+    </div>
+    <div id="causas-container"></div>
+  </div>
+
+</div><!-- end app-body -->
+
+<!-- FAB + -->
+<button class="btn-fab" id="btn-fab">+</button>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-item active" data-page="inicio">
+    <span class="nav-icon">◉</span>
+    <span>Inicio</span>
+  </div>
+  <div class="nav-item" data-page="clientes">
+    <span class="nav-icon">◈</span>
+    <span>Clientes</span>
+  </div>
+  <div class="nav-item" data-page="reuniones">
+    <span class="nav-icon">◷</span>
+    <span>Reuniones</span>
+  </div>
+  <div class="nav-item" data-page="tareas">
+    <span class="nav-icon">◫</span>
+    <span>Tareas</span>
+  </div>
+  <div class="nav-item" id="nav-more">
+    <span class="nav-icon">⋯</span>
+    <span>Más</span>
+  </div>
+</nav>
+
+<!-- MORE MENU -->
+<div class="more-overlay" id="more-overlay"></div>
+<div class="more-menu" id="more-menu">
+  <div class="more-menu-item" data-page="detalle-casos"><span class="mi-icon">◧</span> Detalle de Casos</div>
+  <div class="more-menu-item" data-page="agenda"><span class="mi-icon">◰</span> Agenda Semanal</div>
+  <div class="more-menu-item" data-page="presupuestos"><span class="mi-icon">◱</span> Presupuestos</div>
+  <div class="more-menu-item" data-page="causas"><span class="mi-icon">⚖</span> Causas</div>
+</div>
+
+<!-- ══ SHEET: CLIENTE ══ -->
+<div class="sheet-overlay" id="sheet-cliente">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="sheet-cliente-title">Agregar Cliente</div>
+    </div>
+    <div class="sheet-body">
+      <div class="form-group"><label>Nombre y Apellido *</label><input type="text" id="c-nombre" placeholder="Ej: Tatiana Perez"></div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Servicio *</label><input type="text" id="c-tipo" placeholder="Ej: Ciudadanía"></div>
+        <div class="form-group"><label>Contacto *</label><input type="text" id="c-contacto" placeholder="11-1111-1111"></div>
+      </div>
+      <div class="form-group"><label>E-Mail *</label><input type="email" id="c-email" placeholder="cliente@email.com"></div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="c-estado">
+          <option>Pendiente de entrevista</option>
+          <option>Asesoramiento y revision de documentacion</option>
+          <option>Carpeta en preparacion</option>
+          <option>Carpeta presentada ante Consulado</option>
+          <option>Presentacion ante organismo competente</option>
+          <option>Presentacion de demanda / escrito inicial</option>
+          <option>Notificacion a la parte contraria</option>
+          <option>Contestacion / descargo recibido</option>
+          <option>Audiencias / diligencias</option>
+          <option>Sentencia / resolucion judicial</option>
+          <option>Finalizada / caso cerrado</option>
+          <option>Archivada</option>
+        </select>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary" style="flex:1;" id="guardar-cliente">Guardar</button>
+      <button class="btn" id="cancelar-cliente">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHEET: DETALLE CASO ══ -->
+<div class="sheet-overlay" id="sheet-detalle-caso">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><div class="sheet-title">Agregar / Editar Caso</div></div>
+    <div class="sheet-body">
+      <div class="form-group"><label>Nombre y Apellido *</label><input type="text" id="dc-nombre" placeholder="Ej: Tatiana Perez"></div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Servicio</label>
+          <select id="dc-servicio">
+            <option value="" disabled selected>Seleccionar</option>
+            <option>Ciudadanía Italiana</option>
+            <option>Pasaporte Italiano</option>
+            <option>Ciudadanía Española</option>
+            <option>Pasaporte Español</option>
+            <option>Amparos de Salud/Medidas relativas</option>
+            <option>Análisis/Redacción de contratos</option>
+            <option>Divorcios</option>
+            <option>Sucesiones</option>
+            <option>Registro de Marcas</option>
+            <option>Otros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <select id="dc-estado"><option>En curso</option><option>Finalizado</option></select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Contacto</label><input type="text" id="dc-contacto" placeholder="11-1111-1111"></div>
+        <div class="form-group"><label>E-Mail</label><input type="email" id="dc-email" placeholder="email@ejemplo.com"></div>
+      </div>
+      <div class="form-group"><label>Detalle del Caso</label><textarea id="dc-detalle" placeholder="Detalle completo del caso..." rows="4"></textarea></div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary" style="flex:1;" id="guardar-detalle-caso">Guardar</button>
+      <button class="btn" id="cancelar-detalle-caso">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHEET: REUNION ══ -->
+<div class="sheet-overlay" id="sheet-reunion">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><div class="sheet-title" id="sheet-reunion-title">Agregar Reunión</div></div>
+    <div class="sheet-body">
+      <div class="form-grid-2">
+        <div class="form-group"><label>Fecha *</label><input type="text" id="r-fecha" placeholder="DD/MM/AAAA"></div>
+        <div class="form-group"><label>Hora *</label><input type="text" id="r-hora" placeholder="HH:MM"></div>
+      </div>
+      <div class="form-group"><label>Cliente *</label><input type="text" id="r-cliente" placeholder="Nombre del cliente"></div>
+      <div class="form-group">
+        <label>Modalidad *</label>
+        <select id="r-modalidad">
+          <option value="" disabled selected>Seleccionar</option>
+          <option>Virtual</option>
+          <option>Presencial</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Observaciones</label><textarea id="r-observaciones" placeholder="Traer documentación, etc." rows="3"></textarea></div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary" style="flex:1;" id="guardar-reunion">Guardar</button>
+      <button class="btn" id="cancelar-reunion">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHEET: TAREA ══ -->
+<div class="sheet-overlay" id="sheet-tarea">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><div class="sheet-title" id="sheet-tarea-title">Agregar Tarea</div></div>
+    <div class="sheet-body">
+      <div class="form-group"><label>Cliente *</label><input type="text" id="t-cliente" placeholder="Nombre del cliente"></div>
+      <div class="form-group"><label>Descripción *</label><input type="text" id="t-descripcion" placeholder="Descripción de la tarea"></div>
+      <div class="form-group">
+        <label>Prioridad</label>
+        <select id="t-prioridad"><option>Alta</option><option>Media</option><option>Baja</option></select>
+      </div>
+      <div class="form-group"><label>Reseña</label><textarea id="t-resena" placeholder="Detalle adicional..." rows="3"></textarea></div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary" style="flex:1;" id="guardar-tarea">Guardar</button>
+      <button class="btn" id="cancelar-tarea">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHEET: PRESUPUESTO ══ -->
+<div class="sheet-overlay" id="sheet-presupuesto">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><div class="sheet-title" id="sheet-presupuesto-title">Agregar Presupuesto</div></div>
+    <div class="sheet-body">
+      <div class="form-group"><label>Nombre y Apellido *</label><input type="text" id="p-nombre" placeholder="Ej: Tatiana Perez"></div>
+      <div class="form-group"><label>Servicio *</label><input type="text" id="p-servicio" placeholder="Ej: Ciudadanía"></div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="p-estado"><option>A la espera de confirmacion</option><option>Confirmado</option></select>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Moneda</label>
+          <select id="p-moneda"><option value="$">$ Pesos</option><option value="U$S">U$S Dólares</option></select>
+        </div>
+        <div class="form-group">
+          <label>Monto *</label>
+          <div class="monto-row">
+            <div class="monto-prefix" id="p-monto-prefix">$</div>
+            <input type="number" id="p-monto" placeholder="0.00" step="0.01" min="0">
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Forma de Pago</label>
+        <select id="p-pago"><option>Efectivo</option><option>Transferencia bancaria</option><option>Cuotas</option></select>
+      </div>
+      <div class="form-group">
+        <label>Acreditación</label>
+        <select id="p-acreditado"><option>A la espera de acreditacion</option><option>Acreditado</option><option>Cuotas</option></select>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary" style="flex:1;" id="guardar-presupuesto">Guardar</button>
+      <button class="btn" id="cancelar-presupuesto">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: TIPO DE CAUSA ══ -->
+<div class="sheet-overlay" id="sheet-tipo-causa">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><div class="sheet-title">Tipo de Causa</div></div>
+    <div class="sheet-body">
+      <div class="form-group">
+        <label>Seleccioná el tipo</label>
+        <select id="causa-tipo-select"><option value="amparo">Amparo de Salud</option><option value="ordinaria">Ordinaria</option></select>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary" style="flex:1;" id="causa-tipo-confirmar">Continuar</button>
+      <button class="btn" id="causa-tipo-cancelar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: FORMULARIO CAUSA (full modal) ══ -->
+<div class="modal-overlay" id="modal-causa">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-causa-title">Nueva Causa</div>
+    </div>
+    <div class="modal-body">
+      <div class="section-sub">A · Identificación</div>
+      <div class="form-group"><label>Cliente *</label><input type="text" id="causa-cliente" placeholder="Nombre y Apellido"></div>
+      <div class="form-group"><label>Carátula *</label><input type="text" id="causa-caratula" placeholder="Ej: García c/ OSDE s/ Amparo"></div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Número de Causa</label><input type="text" id="causa-numero" placeholder="12345/2025"></div>
+        <div class="form-group"><label>Fecha de Demanda</label><input type="date" id="causa-fecha-demanda"></div>
+      </div>
+      <div class="form-group">
+        <label>Jurisdicción</label>
+        <select id="causa-jurisdiccion">
+          <option value="">— Seleccionar —</option>
+          <optgroup label="Cámaras Nacionales – CABA">
+            <option value="CIV">CIV – C.N. Civil</option>
+            <option value="CAF">CAF – C.N. Contencioso Administrativo Federal</option>
+            <option value="CCF">CCF – C.N. Civil y Comercial Federal</option>
+            <option value="CNE">CNE – C.N. Electoral</option>
+            <option value="CSS">CSS – C.F. Seguridad Social</option>
+            <option value="CNT">CNT – C.N. Trabajo</option>
+            <option value="CFP">CFP – C. Criminal y Correccional Federal</option>
+            <option value="COM">COM – C.N. Comercial</option>
+          </optgroup>
+          <optgroup label="Justicia Federal del Interior">
+            <option value="FBB">FBB – Bahía Blanca</option>
+            <option value="FCB">FCB – Córdoba</option>
+            <option value="FLP">FLP – La Plata</option>
+            <option value="FMP">FMP – Mar del Plata</option>
+            <option value="FMZ">FMZ – Mendoza</option>
+            <option value="FRO">FRO – Rosario</option>
+            <option value="FSM">FSM – San Martín</option>
+            <option value="FTU">FTU – Tucumán</option>
+          </optgroup>
+          <optgroup label="Máxima Instancia">
+            <option value="CSJ">CSJ – Corte Suprema</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="form-group"><label>Juzgado Interviniente</label><input type="text" id="causa-juzgado" placeholder="Ej: Juzgado Nro. 5"></div>
+
+      <div class="section-sub">B · Demandado</div>
+      <div class="form-group"><label>Nombre / Obra Social / Entidad</label><input type="text" id="causa-demandado" placeholder="Ej: OSDE, Swiss Medical..."></div>
+
+      <!-- Secciones solo amparo -->
+      <div id="causa-sec-admin">
+        <div class="section-sub">C · Agotamiento Vía Administrativa</div>
+        <div class="form-group">
+          <label>¿Agotada?</label>
+          <select id="causa-admin-agotada" onchange="toggleAdminFields()"><option value="No">No</option><option value="Si">Sí</option></select>
+        </div>
+        <div id="causa-admin-fecha-wrap" style="display:none;" class="form-group"><label>Fecha de Notificación</label><input type="date" id="causa-admin-fecha"></div>
+        <div id="causa-admin-forma-wrap" style="display:none;" class="form-group">
+          <label>Forma</label>
+          <select id="causa-admin-forma"><option>Nota formal</option><option>Carta documento</option><option>Mail</option></select>
+        </div>
+        <div id="causa-admin-respuesta-wrap" style="display:none;" class="form-group">
+          <label>Respuesta</label>
+          <select id="causa-admin-respuesta"><option>Afirmativa</option><option>Negativa</option><option>Sin respuesta</option></select>
+        </div>
+      </div>
+
+      <div id="causa-sec-docs">
+        <div class="section-sub">D · Documentación</div>
+        <div class="docs-grid">
+          <label class="doc-check-label"><input type="checkbox" id="doc-dni"> Copia DNI</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-credencial"> Credencial afiliación</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-historia"> Historia clínica</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-emails"> Correos electrónicos</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-nota"> Nota formal</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-cd"> Carta documento</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-sincd"> Sin respuesta CD</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-ordenes"> Órdenes médicas</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-cud"> CUD</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-facturas"> Facturas / pagos</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-estudios"> Estudios médicos</label>
+          <label class="doc-check-label"><input type="checkbox" id="doc-informes"> Informes médico</label>
+        </div>
+      </div>
+
+      <div id="causa-sec-cautelar">
+        <div class="section-sub">E · Medida Cautelar</div>
+        <div class="form-group">
+          <label>¿Solicitada?</label>
+          <select id="causa-caut-solicitada" onchange="toggleCautelarFields()"><option value="No">No</option><option value="Si">Sí</option></select>
+        </div>
+        <div id="caut-fecha-pres-wrap" style="display:none;" class="form-group"><label>Fecha Presentación</label><input type="date" id="causa-caut-fecha-pres"></div>
+        <div id="caut-otorgada-wrap" style="display:none;" class="form-group">
+          <label>¿Otorgada?</label>
+          <select id="causa-caut-otorgada" onchange="toggleCumplimiento()"><option value="No">No</option><option value="Si">Sí</option></select>
+        </div>
+        <div id="caut-fecha-otorg-wrap" style="display:none;" class="form-group"><label>Fecha Otorgamiento</label><input type="date" id="causa-caut-fecha-otorg"></div>
+        <div id="caut-cumplimiento-wrap" style="display:none;" class="form-group">
+          <label>Cumplimiento</label>
+          <select id="causa-caut-cumplimiento"><option value="Si">Sí</option><option value="Parcialmente">Parcialmente</option><option value="No">No</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" style="flex:1;" id="causa-guardar">Guardar Causa</button>
+      <button class="btn" id="causa-cancelar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+let clientes = [
+  { nombre: "Tatiana Perez", tipo: "Ciudadania", contacto: "11-1111-1111", email: "tatiana.perez@email.com", estado: "Carpeta en preparacion" }
+];
+let reuniones = [
+  { fecha: "10/10/2025", cliente: "Tatiana Perez", hora: "12:30", modalidad: "Presencial", observaciones: "Traer Prueba documental" }
+];
+let tareas = [
+  { cliente: "Tatiana Perez", descripcion: "Preparar documentacion para audiencia", prioridad: "Alta", resena: "Revisar los documentos del caso Perez antes de la audiencia", completada: false }
+];
+let presupuestos = [
+  { nombre: "Tatiana Perez", servicio: "Ciudadania", presupuesto: "A la espera de confirmacion", moneda: "$", monto: 1000.00, pago: "Transferencia bancaria", acreditado: "A la espera de acreditacion" }
+];
+let detalleCasos = [
+  { nombre: "Tatiana Perez", servicio: "Ciudadanía Española", estado: "En curso", contacto: "11-1111-1111", email: "tatiana.perez@email.com", detalle: "Trámite de ciudadanía española por descendencia." }
+];
+let causas = [];
+
+let calMonth = new Date().getMonth();
+let calYear = new Date().getFullYear();
+let editIdx = { cliente: -1, reunion: -1, tarea: -1, presupuesto: -1, detalle: -1, causa: -1 };
+let causaPendienteCasoId = null;
+let causaFiltroActivo = 'todas';
+let tareaFiltroActivo = 'todas';
+let currentPage = 'inicio';
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+function navigateTo(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+
+  // Update bottom nav
+  document.querySelectorAll('.nav-item[data-page]').forEach(n => {
+    n.classList.toggle('active', n.dataset.page === page);
+  });
+
+  // FAB context
+  const fabPages = ['clientes','detalle-casos','reuniones','tareas','presupuestos'];
+  document.getElementById('btn-fab').style.display = fabPages.includes(page) ? 'flex' : 'none';
+
+  // Render if needed
+  if (page === 'agenda') renderAgenda();
+  if (page === 'causas') renderCausas();
+
+  // Close more menu
+  closeMoreMenu();
+}
+
+document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+  item.addEventListener('click', () => navigateTo(item.dataset.page));
+});
+
+document.getElementById('nav-more').addEventListener('click', toggleMoreMenu);
+
+document.querySelectorAll('.more-menu-item[data-page]').forEach(item => {
+  item.addEventListener('click', () => navigateTo(item.dataset.page));
+});
+
+function toggleMoreMenu() {
+  const menu = document.getElementById('more-menu');
+  const overlay = document.getElementById('more-overlay');
+  const isOpen = menu.classList.contains('open');
+  menu.classList.toggle('open', !isOpen);
+  overlay.classList.toggle('open', !isOpen);
+  document.getElementById('nav-more').classList.toggle('active', !isOpen);
+}
+
+function closeMoreMenu() {
+  document.getElementById('more-menu').classList.remove('open');
+  document.getElementById('more-overlay').classList.remove('open');
+  document.getElementById('nav-more').classList.remove('active');
+}
+
+document.getElementById('more-overlay').addEventListener('click', closeMoreMenu);
+
+// FAB action
+document.getElementById('btn-fab').addEventListener('click', () => {
+  if (currentPage === 'clientes') openSheet('sheet-cliente', true, 'sheet-cliente-title', 'Agregar Cliente', () => { editIdx.cliente=-1; clearSheet(['c-nombre','c-tipo','c-contacto','c-email']); document.getElementById('c-estado').value='Pendiente de entrevista'; });
+  if (currentPage === 'detalle-casos') openSheet('sheet-detalle-caso', true, null, null, () => { editIdx.detalle=-1; clearSheet(['dc-nombre','dc-contacto','dc-email','dc-detalle']); });
+  if (currentPage === 'reuniones') openSheet('sheet-reunion', true, 'sheet-reunion-title', 'Agregar Reunión', () => { editIdx.reunion=-1; clearSheet(['r-fecha','r-cliente','r-hora','r-observaciones']); document.getElementById('r-modalidad').value=''; });
+  if (currentPage === 'tareas') openSheet('sheet-tarea', true, 'sheet-tarea-title', 'Agregar Tarea', () => { editIdx.tarea=-1; clearSheet(['t-cliente','t-descripcion','t-resena']); document.getElementById('t-prioridad').value='Alta'; });
+  if (currentPage === 'presupuestos') openSheet('sheet-presupuesto', true, 'sheet-presupuesto-title', 'Agregar Presupuesto', () => { editIdx.presupuesto=-1; clearSheet(['p-nombre','p-servicio','p-monto']); document.getElementById('p-moneda').value='$'; document.getElementById('p-monto-prefix').textContent='$'; document.getElementById('p-estado').value='A la espera de confirmacion'; document.getElementById('p-acreditado').value='A la espera de acreditacion'; });
+});
+
+// Header date
+(function() {
+  const d = new Date();
+  const opts = { day: 'numeric', month: 'short' };
+  document.getElementById('header-date').textContent = d.toLocaleDateString('es-AR', opts).toUpperCase();
+})();
+
+// ══════════════════════════════════════════
+//  SHEET/MODAL HELPERS
+// ══════════════════════════════════════════
+function openSheet(id, clear, titleId, title, setup) {
+  if (setup) setup();
+  if (titleId && title) document.getElementById(titleId).textContent = title;
+  document.getElementById(id).classList.add('open');
+}
+
+function closeSheet(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close sheets on overlay click
+document.querySelectorAll('.sheet-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// Close modal on overlay click
+document.getElementById('modal-causa').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-causa')) closeModal('modal-causa');
+});
+
+function clearSheet(ids) {
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+}
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function priorBadge(p) {
+  if (p === 'Alta') return `<span class="badge badge-red">${p}</span>`;
+  if (p === 'Media') return `<span class="badge badge-amber">${p}</span>`;
+  return `<span class="badge badge-blue">${p}</span>`;
+}
+
+function estadoBadge(e) {
+  if (!e) return '';
+  if (e.includes('Finaliz') || e.includes('cerrad') || e.includes('Acreditado')) return `<span class="badge badge-green">${e}</span>`;
+  if (e.includes('espera') || e.includes('Pendiente')) return `<span class="badge badge-amber">${e}</span>`;
+  if (e.includes('curso') || e.includes('Confirmado')) return `<span class="badge badge-blue">${e}</span>`;
+  return `<span class="badge badge-blue">${e}</span>`;
+}
+
+// ══════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════
+function renderAll() {
+  renderClientes();
+  renderDetalleCasos();
+  renderReuniones();
+  renderTareas();
+  renderPresupuestos();
+  renderCalendario();
+  renderCausas();
+  updateStats();
+  renderInicioLists();
+}
+
+function updateStats() {
+  document.getElementById('stat-clientes').textContent = clientes.length;
+  document.getElementById('stat-reuniones').textContent = reuniones.length;
+  document.getElementById('stat-tareas').textContent = tareas.filter(t => !t.completada).length;
+  document.getElementById('stat-presupuestos').textContent = presupuestos.length;
+}
+
+// ── INICIO LISTS ──
+function renderInicioLists() {
+  // Tareas
+  const tareasCont = document.getElementById('inicio-tareas-list');
+  const tareasPend = tareas.filter(t => !t.completada).slice(0, 3);
+  if (tareasPend.length === 0) {
+    tareasCont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✓</div>Sin tareas pendientes</div>';
+  } else {
+    tareasCont.innerHTML = tareasPend.map(t => `
+      <div class="m-card" style="margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">${priorBadge(t.prioridad)}</div>
+        <div class="m-card-title" style="font-size:0.9rem;">${t.descripcion}</div>
+        <div class="m-card-sub">${t.cliente}</div>
+      </div>`).join('');
+  }
+
+  // Reuniones
+  const reunCont = document.getElementById('inicio-reuniones-list');
+  const reunProx = reuniones.slice(0, 3);
+  if (reunProx.length === 0) {
+    reunCont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">◷</div>Sin reuniones próximas</div>';
+  } else {
+    reunCont.innerHTML = reunProx.map(r => `
+      <div class="m-card" style="margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="badge ${r.modalidad==='Virtual'?'badge-blue':'badge-green'}">${r.modalidad}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--text-3);">${r.fecha} · ${r.hora}</span>
+        </div>
+        <div class="m-card-title" style="font-size:0.9rem;">${r.cliente}</div>
+        <div class="m-card-sub">${r.observaciones||'—'}</div>
+      </div>`).join('');
+  }
+}
+
+// ── CLIENTES ──
+function renderClientes() {
+  const q = (document.getElementById('clientes-buscar')?.value || '').toLowerCase();
+  const cont = document.getElementById('clientes-list');
+  const filtered = clientes.filter(c =>
+    !q || c.nombre.toLowerCase().includes(q) || c.tipo.toLowerCase().includes(q)
+  );
+  if (filtered.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">◈</div>' + (q ? 'Sin resultados' : 'Sin clientes registrados') + '</div>';
+    return;
+  }
+  cont.innerHTML = filtered.map((c, i) => {
+    const realIdx = clientes.indexOf(c);
+    return `
+    <div class="m-card">
+      <div class="m-card-title">${c.nombre}</div>
+      <div class="m-card-sub">${c.tipo} · ${c.contacto}</div>
+      <div class="m-card-sub">${c.email}</div>
+      <div style="margin-top:6px;">${estadoBadge(c.estado)}</div>
+      <div class="m-card-actions">
+        <button class="btn btn-sm" style="flex:1;" onclick="editCliente(${realIdx})">Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delCliente(${realIdx})">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('clientes-buscar').addEventListener('input', renderClientes);
+
+// ── DETALLE CASOS ──
+function renderDetalleCasos() {
+  const q = (document.getElementById('casos-buscar')?.value || '').toLowerCase();
+  const cont = document.getElementById('detalle-casos-container');
+  const filtered = detalleCasos.filter(d =>
+    !q || d.nombre.toLowerCase().includes(q) || (d.servicio||'').toLowerCase().includes(q)
+  );
+  if (filtered.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">◧</div>' + (q ? 'Sin resultados' : 'Sin casos registrados') + '</div>';
+    return;
+  }
+  cont.innerHTML = filtered.map((d, _) => {
+    const i = detalleCasos.indexOf(d);
+    const tieneCausa = causas.find(c => c.casoId === i);
+    return `
+    <div class="caso-card">
+      <div class="caso-card-title">${d.nombre}</div>
+      <div style="margin-bottom:8px;">${estadoBadge(d.estado)} ${d.servicio ? `<span class="badge badge-blue" style="margin-left:4px;">${d.servicio}</span>` : ''}</div>
+      <div class="caso-card-meta"><span>Contacto</span>${d.contacto||'—'}</div>
+      <div class="caso-card-meta"><span>E-Mail</span>${d.email||'—'}</div>
+      <div class="caso-card-detalle">${d.detalle||''}</div>
+      <div class="m-card-actions">
+        <button class="btn btn-sm" style="flex:1;" onclick="editDetalle(${i})">Editar</button>
+        ${tieneCausa
+          ? `<button class="btn btn-sm" style="border-color:var(--gold-dim);color:var(--gold);" onclick="verCausa(${i})">⚖ Causa</button>`
+          : `<button class="btn btn-sm" onclick="crearCausa(${i})">+ Causa</button>`}
+        <button class="btn btn-sm btn-danger" onclick="delDetalle(${i})">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('casos-buscar').addEventListener('input', renderDetalleCasos);
+
+// ── REUNIONES ──
+function renderReuniones() {
+  const q = (document.getElementById('reuniones-buscar')?.value || '').toLowerCase();
+  const cont = document.getElementById('reuniones-list');
+  const filtered = reuniones.filter(r =>
+    !q || r.cliente.toLowerCase().includes(q) || r.fecha.includes(q)
+  );
+  if (filtered.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">◷</div>' + (q ? 'Sin resultados' : 'Sin reuniones') + '</div>';
+    return;
+  }
+  cont.innerHTML = filtered.map((r, _) => {
+    const i = reuniones.indexOf(r);
+    return `
+    <div class="m-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <span class="badge ${r.modalidad==='Virtual'?'badge-blue':'badge-green'}">${r.modalidad}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--text-3);">${r.fecha} · ${r.hora}</span>
+      </div>
+      <div class="m-card-title">${r.cliente}</div>
+      <div class="m-card-sub">${r.observaciones||'—'}</div>
+      <div class="m-card-actions">
+        <button class="btn btn-sm" style="flex:1;" onclick="editReunion(${i})">Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delReunion(${i})">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('reuniones-buscar').addEventListener('input', renderReuniones);
+
+// ── TAREAS ──
+document.querySelectorAll('[data-filtro-tarea]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-filtro-tarea]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    tareaFiltroActivo = btn.dataset.filtroTarea;
+    renderTareas();
+  });
+});
+
+function renderTareas() {
+  const cont = document.getElementById('tareas-list');
+  let filtered = [...tareas];
+  if (tareaFiltroActivo === 'pendientes') filtered = filtered.filter(t => !t.completada);
+  else if (tareaFiltroActivo === 'completadas') filtered = filtered.filter(t => t.completada);
+  else if (tareaFiltroActivo === 'alta') filtered = filtered.filter(t => t.prioridad === 'Alta' && !t.completada);
+  else if (tareaFiltroActivo === 'media') filtered = filtered.filter(t => t.prioridad === 'Media' && !t.completada);
+
+  if (filtered.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">◫</div>Sin tareas</div>';
+    return;
+  }
+  cont.innerHTML = filtered.map((t, _) => {
+    const i = tareas.indexOf(t);
+    return `
+    <div class="m-card" style="${t.completada ? 'opacity:0.5;' : ''}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        ${priorBadge(t.prioridad)}
+        ${t.completada ? '<span class="badge badge-green">Completada</span>' : ''}
+      </div>
+      <div class="m-card-title" style="${t.completada ? 'text-decoration:line-through;' : ''}">${t.descripcion}</div>
+      <div class="m-card-sub">${t.cliente}</div>
+      ${t.resena ? `<div style="font-size:0.75rem;color:var(--text-3);margin-top:4px;">${t.resena}</div>` : ''}
+      <div class="m-card-actions">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.78rem;color:var(--text-2);">
+          <input type="checkbox" ${t.completada ? 'checked' : ''} onchange="toggleTarea(${i}, this.checked)"> ${t.completada ? 'Completada' : 'Marcar completa'}
+        </label>
+        <button class="btn btn-sm" onclick="editTarea(${i})">Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delTarea(${i})">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PRESUPUESTOS ──
+function renderPresupuestos() {
+  const cont = document.getElementById('presupuestos-list');
+  if (presupuestos.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">◱</div>Sin presupuestos</div>';
+    return;
+  }
+  cont.innerHTML = presupuestos.map((p, i) => {
+    const monto = parseFloat(p.monto || 0).toFixed(2);
+    return `
+    <div class="m-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+        <div class="m-card-title">${p.nombre}</div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.9rem;font-weight:500;color:var(--gold);">${p.moneda} ${monto}</span>
+      </div>
+      <div class="m-card-sub">${p.servicio}</div>
+      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">${estadoBadge(p.presupuesto)}${estadoBadge(p.acreditado)}</div>
+      <div style="font-size:0.72rem;color:var(--text-3);margin-top:4px;">${p.pago}</div>
+      <div class="m-card-actions">
+        <button class="btn btn-sm" style="flex:1;" onclick="editPresupuesto(${i})">Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delPresupuesto(${i})">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── CALENDARIO ──
+function renderCalendario() {
+  const monthNames = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
+  document.getElementById('current-month').textContent = `${monthNames[calMonth]} ${calYear}`;
+  const grid = document.getElementById('calendar-grid');
+  grid.innerHTML = '';
+
+  ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-day day-header';
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    grid.insertAdjacentHTML('beforeend', '<div class="cal-day"></div>');
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${String(day).padStart(2,'0')}/${String(calMonth+1).padStart(2,'0')}/${calYear}`;
+    const evs = reuniones.filter(r => r.fecha === dateStr);
+    const el = document.createElement('div');
+    el.className = 'cal-day' + (evs.length > 0 ? ' has-event' : '');
+    el.textContent = day;
+    if (evs.length > 0) {
+      const dot = document.createElement('div');
+      dot.className = 'event-dot';
+      el.appendChild(dot);
+      el.title = evs.map(e => `${e.hora} ${e.cliente}`).join(', ');
+    }
+    grid.appendChild(el);
+  }
+}
+
+document.getElementById('prev-month').onclick = () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendario(); };
+document.getElementById('next-month').onclick = () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendario(); };
+
+// ── AGENDA ──
+function renderAgenda() {
+  const cont = document.getElementById('agenda-semanal');
+  cont.innerHTML = '';
+  const hoy = new Date();
+  const inicioSemana = new Date(hoy);
+  inicioSemana.setDate(hoy.getDate() - hoy.getDay() + 1);
+  const dayNames = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+
+  for (let i = 0; i < 7; i++) {
+    const fecha = new Date(inicioSemana);
+    fecha.setDate(inicioSemana.getDate() + i);
+    const fechaStr = `${String(fecha.getDate()).padStart(2,'0')}/${String(fecha.getMonth()+1).padStart(2,'0')}/${fecha.getFullYear()}`;
+    const evs = reuniones.filter(r => r.fecha === fechaStr);
+    cont.insertAdjacentHTML('beforeend', `
+      <div class="dia-agenda">
+        <div class="fecha-agenda">${dayNames[fecha.getDay()]} — ${fechaStr}</div>
+        <div class="eventos-agenda">
+          ${evs.length === 0
+            ? '<div class="sin-eventos">Sin reuniones</div>'
+            : evs.map(e => `<div class="evento-agenda"><p><strong>${e.hora} | ${e.modalidad}</strong> — ${e.cliente}</p><p>${e.observaciones||''}</p></div>`).join('')}
+        </div>
+      </div>`);
+  }
+}
+
+// ── CAUSAS ──
+document.querySelectorAll('[data-filtro-causa]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-filtro-causa]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    causaFiltroActivo = btn.dataset.filtroCausa;
+    renderCausas();
+  });
+});
+
+document.getElementById('causas-buscar').addEventListener('input', renderCausas);
+
+function causaEstadoColor(c) {
+  if (c.tipo !== 'amparo') return null;
+  const caut = c.cautelar || {};
+  if (caut.otorgada === 'Si' && caut.cumplimiento === 'No') return 'dot-red';
+  if (!caut.solicitada || caut.solicitada === 'No') return 'dot-amber';
+  return 'dot-green';
+}
+
+function renderCausas() {
+  const q = (document.getElementById('causas-buscar')?.value || '').toLowerCase();
+  const cont = document.getElementById('causas-container');
+  let filtered = causas.filter(c => {
+    if (q && !(c.caratula||'').toLowerCase().includes(q) && !(c.cliente||'').toLowerCase().includes(q) && !(c.demandado||'').toLowerCase().includes(q)) return false;
+    if (causaFiltroActivo === 'amparo') return c.tipo === 'amparo';
+    if (causaFiltroActivo === 'ordinaria') return c.tipo !== 'amparo';
+    if (causaFiltroActivo === 'incumplida') return causaEstadoColor(c) === 'dot-red';
+    if (causaFiltroActivo === 'sin-cautelar') return causaEstadoColor(c) === 'dot-amber';
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚖</div>Sin causas registradas</div>';
+    return;
+  }
+
+  cont.innerHTML = filtered.map(c => {
+    const realIdx = causas.indexOf(c);
+    const color = causaEstadoColor(c);
+    const tipoBadge = c.tipo === 'amparo'
+      ? '<span class="badge badge-amber">Amparo</span>'
+      : '<span class="badge badge-blue">Ordinaria</span>';
+    return `
+    <div class="m-card" style="margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        ${color ? `<div class="causa-status-dot ${color}"></div>` : ''}
+        ${tipoBadge}
+      </div>
+      <div class="m-card-title">${c.caratula||'—'}</div>
+      <div class="m-card-sub">Cliente: ${c.cliente||'—'}</div>
+      <div class="m-card-sub">Demandado: ${c.demandado||'—'}</div>
+      ${c.jurisdiccion ? `<div class="m-card-meta" style="margin-top:4px;">${c.jurisdiccion}${c.juzgado ? ' · ' + c.juzgado : ''}</div>` : ''}
+      ${c.numeroCausa ? `<div class="m-card-meta">Exp. ${c.numeroCausa}</div>` : ''}
+      <div class="m-card-actions">
+        <button class="btn btn-sm" style="flex:1;" onclick="editCausa(${realIdx})">Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delCausa(${realIdx})">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  FORMS — CLIENTES
+// ══════════════════════════════════════════
+document.getElementById('guardar-cliente').onclick = () => {
+  const nombre = document.getElementById('c-nombre').value.trim();
+  const tipo = document.getElementById('c-tipo').value.trim();
+  const contacto = document.getElementById('c-contacto').value.trim();
+  const email = document.getElementById('c-email').value.trim();
+  if (!nombre || !tipo || !contacto || !email) { toast('⚠ Completá todos los campos'); return; }
+  const obj = { nombre, tipo, contacto, email, estado: document.getElementById('c-estado').value };
+  if (editIdx.cliente >= 0) clientes[editIdx.cliente] = obj; else clientes.push(obj);
+  closeSheet('sheet-cliente');
+  renderAll();
+  toast('✓ Cliente guardado');
+};
+
+document.getElementById('cancelar-cliente').onclick = () => closeSheet('sheet-cliente');
+
+function editCliente(i) {
+  const c = clientes[i];
+  editIdx.cliente = i;
+  document.getElementById('c-nombre').value = c.nombre;
+  document.getElementById('c-tipo').value = c.tipo;
+  document.getElementById('c-contacto').value = c.contacto;
+  document.getElementById('c-email').value = c.email;
+  document.getElementById('c-estado').value = c.estado;
+  document.getElementById('sheet-cliente-title').textContent = 'Editar Cliente';
+  openSheet('sheet-cliente');
+}
+
+function delCliente(i) {
+  if (!confirm('¿Eliminar este cliente?')) return;
+  clientes.splice(i, 1);
+  renderAll();
+  toast('✓ Cliente eliminado');
+}
+
+// ══════════════════════════════════════════
+//  FORMS — DETALLE CASOS
+// ══════════════════════════════════════════
+document.getElementById('guardar-detalle-caso').onclick = () => {
+  const nombre = document.getElementById('dc-nombre').value.trim();
+  if (!nombre) { toast('⚠ Completá el nombre'); return; }
+  const obj = {
+    nombre,
+    servicio: document.getElementById('dc-servicio').value,
+    estado: document.getElementById('dc-estado').value,
+    contacto: document.getElementById('dc-contacto').value,
+    email: document.getElementById('dc-email').value,
+    detalle: document.getElementById('dc-detalle').value
+  };
+  if (editIdx.detalle >= 0) detalleCasos[editIdx.detalle] = obj; else detalleCasos.push(obj);
+  closeSheet('sheet-detalle-caso');
+  renderDetalleCasos();
+  renderAll();
+  toast('✓ Caso guardado');
+};
+
+document.getElementById('cancelar-detalle-caso').onclick = () => closeSheet('sheet-detalle-caso');
+
+function editDetalle(i) {
+  const d = detalleCasos[i];
+  editIdx.detalle = i;
+  document.getElementById('dc-nombre').value = d.nombre;
+  document.getElementById('dc-servicio').value = d.servicio||'';
+  document.getElementById('dc-estado').value = d.estado;
+  document.getElementById('dc-contacto').value = d.contacto||'';
+  document.getElementById('dc-email').value = d.email||'';
+  document.getElementById('dc-detalle').value = d.detalle||'';
+  openSheet('sheet-detalle-caso');
+}
+
+function delDetalle(i) {
+  if (!confirm('¿Eliminar este caso?')) return;
+  detalleCasos.splice(i, 1);
+  renderDetalleCasos();
+  renderAll();
+  toast('✓ Caso eliminado');
+}
+
+// ══════════════════════════════════════════
+//  FORMS — REUNIONES
+// ══════════════════════════════════════════
+document.getElementById('guardar-reunion').onclick = () => {
+  const fecha = document.getElementById('r-fecha').value.trim();
+  const cliente = document.getElementById('r-cliente').value.trim();
+  const hora = document.getElementById('r-hora').value.trim();
+  const modalidad = document.getElementById('r-modalidad').value;
+  if (!fecha || !cliente || !hora || !modalidad) { toast('⚠ Completá todos los campos'); return; }
+  const obj = { fecha, cliente, hora, modalidad, observaciones: document.getElementById('r-observaciones').value };
+  if (editIdx.reunion >= 0) reuniones[editIdx.reunion] = obj; else reuniones.push(obj);
+  closeSheet('sheet-reunion');
+  renderAll();
+  toast('✓ Reunión guardada');
+};
+
+document.getElementById('cancelar-reunion').onclick = () => closeSheet('sheet-reunion');
+
+function editReunion(i) {
+  const r = reuniones[i];
+  editIdx.reunion = i;
+  document.getElementById('r-fecha').value = r.fecha;
+  document.getElementById('r-cliente').value = r.cliente;
+  document.getElementById('r-hora').value = r.hora;
+  document.getElementById('r-modalidad').value = r.modalidad;
+  document.getElementById('r-observaciones').value = r.observaciones||'';
+  document.getElementById('sheet-reunion-title').textContent = 'Editar Reunión';
+  openSheet('sheet-reunion');
+}
+
+function delReunion(i) {
+  if (!confirm('¿Eliminar esta reunión?')) return;
+  reuniones.splice(i, 1);
+  renderAll();
+  toast('✓ Reunión eliminada');
+}
+
+// ══════════════════════════════════════════
+//  FORMS — TAREAS
+// ══════════════════════════════════════════
+document.getElementById('guardar-tarea').onclick = () => {
+  const cliente = document.getElementById('t-cliente').value.trim();
+  const descripcion = document.getElementById('t-descripcion').value.trim();
+  if (!cliente || !descripcion) { toast('⚠ Completá cliente y descripción'); return; }
+  const obj = {
+    cliente, descripcion,
+    prioridad: document.getElementById('t-prioridad').value,
+    resena: document.getElementById('t-resena').value,
+    completada: editIdx.tarea >= 0 ? tareas[editIdx.tarea].completada : false
+  };
+  if (editIdx.tarea >= 0) tareas[editIdx.tarea] = obj; else tareas.push(obj);
+  closeSheet('sheet-tarea');
+  renderAll();
+  toast('✓ Tarea guardada');
+};
+
+document.getElementById('cancelar-tarea').onclick = () => closeSheet('sheet-tarea');
+
+function editTarea(i) {
+  const t = tareas[i];
+  editIdx.tarea = i;
+  document.getElementById('t-cliente').value = t.cliente;
+  document.getElementById('t-descripcion').value = t.descripcion;
+  document.getElementById('t-prioridad').value = t.prioridad;
+  document.getElementById('t-resena').value = t.resena||'';
+  document.getElementById('sheet-tarea-title').textContent = 'Editar Tarea';
+  openSheet('sheet-tarea');
+}
+
+function delTarea(i) {
+  if (!confirm('¿Eliminar esta tarea?')) return;
+  tareas.splice(i, 1);
+  renderAll();
+  toast('✓ Tarea eliminada');
+}
+
+function toggleTarea(i, checked) {
+  tareas[i].completada = checked;
+  renderTareas();
+  updateStats();
+  renderInicioLists();
+  autoSave();
+}
+
+// ══════════════════════════════════════════
+//  FORMS — PRESUPUESTOS
+// ══════════════════════════════════════════
+document.getElementById('p-moneda').onchange = function() {
+  document.getElementById('p-monto-prefix').textContent = this.value;
+};
+
+document.getElementById('guardar-presupuesto').onclick = () => {
+  const nombre = document.getElementById('p-nombre').value.trim();
+  const servicio = document.getElementById('p-servicio').value.trim();
+  const monto = parseFloat(document.getElementById('p-monto').value);
+  if (!nombre || !servicio || isNaN(monto) || monto < 0) { toast('⚠ Completá todos los campos'); return; }
+  const obj = {
+    nombre, servicio,
+    presupuesto: document.getElementById('p-estado').value,
+    moneda: document.getElementById('p-moneda').value,
+    monto,
+    pago: document.getElementById('p-pago').value,
+    acreditado: document.getElementById('p-acreditado').value
+  };
+  if (editIdx.presupuesto >= 0) presupuestos[editIdx.presupuesto] = obj; else presupuestos.push(obj);
+  closeSheet('sheet-presupuesto');
+  renderAll();
+  toast('✓ Presupuesto guardado');
+};
+
+document.getElementById('cancelar-presupuesto').onclick = () => closeSheet('sheet-presupuesto');
+
+function editPresupuesto(i) {
+  const p = presupuestos[i];
+  editIdx.presupuesto = i;
+  document.getElementById('p-nombre').value = p.nombre;
+  document.getElementById('p-servicio').value = p.servicio;
+  document.getElementById('p-estado').value = p.presupuesto;
+  document.getElementById('p-moneda').value = p.moneda;
+  document.getElementById('p-monto-prefix').textContent = p.moneda;
+  document.getElementById('p-monto').value = p.monto;
+  document.getElementById('p-pago').value = p.pago;
+  document.getElementById('p-acreditado').value = p.acreditado;
+  document.getElementById('sheet-presupuesto-title').textContent = 'Editar Presupuesto';
+  openSheet('sheet-presupuesto');
+}
+
+function delPresupuesto(i) {
+  if (!confirm('¿Eliminar este presupuesto?')) return;
+  presupuestos.splice(i, 1);
+  renderAll();
+  toast('✓ Presupuesto eliminado');
+}
+
+// ══════════════════════════════════════════
+//  CAUSAS — FORMS
+// ══════════════════════════════════════════
+function crearCausa(casoIdx) {
+  causaPendienteCasoId = casoIdx;
+  document.getElementById('causa-tipo-select').value = 'amparo';
+  openSheet('sheet-tipo-causa');
+}
+
+function verCausa(casoIdx) {
+  const idx = causas.findIndex(c => c.casoId === casoIdx);
+  if (idx >= 0) editCausa(idx);
+}
+
+document.getElementById('causa-tipo-cancelar').onclick = () => { closeSheet('sheet-tipo-causa'); causaPendienteCasoId = null; };
+
+document.getElementById('causa-tipo-confirmar').onclick = () => {
+  const tipo = document.getElementById('causa-tipo-select').value;
+  closeSheet('sheet-tipo-causa');
+  abrirFormCausa(-1, tipo, causaPendienteCasoId);
+  causaPendienteCasoId = null;
+};
+
+function abrirFormCausa(idx, tipo, casoId) {
+  editIdx.causa = idx;
+  const esAmparo = tipo === 'amparo';
+
+  document.getElementById('causa-sec-admin').style.display = esAmparo ? '' : 'none';
+  document.getElementById('causa-sec-docs').style.display = esAmparo ? '' : 'none';
+  document.getElementById('causa-sec-cautelar').style.display = esAmparo ? '' : 'none';
+  document.getElementById('modal-causa-title').textContent = idx >= 0 ? 'Editar Causa' : 'Nueva Causa — ' + (esAmparo ? 'Amparo' : 'Ordinaria');
+  document.getElementById('modal-causa').dataset.tipo = tipo;
+  document.getElementById('modal-causa').dataset.casoId = casoId !== null && casoId !== undefined ? casoId : '';
+
+  if (idx >= 0) {
+    const c = causas[idx];
+    document.getElementById('causa-cliente').value = c.cliente||'';
+    document.getElementById('causa-caratula').value = c.caratula||'';
+    document.getElementById('causa-numero').value = c.numeroCausa||'';
+    document.getElementById('causa-fecha-demanda').value = c.fechaDemanda||'';
+    document.getElementById('causa-jurisdiccion').value = c.jurisdiccion||'';
+    document.getElementById('causa-juzgado').value = c.juzgado||'';
+    document.getElementById('causa-demandado').value = c.demandado||'';
+    if (esAmparo) {
+      const adm = c.admin || {};
+      document.getElementById('causa-admin-agotada').value = adm.agotada||'No';
+      document.getElementById('causa-admin-fecha').value = adm.fecha||'';
+      document.getElementById('causa-admin-forma').value = adm.forma||'Nota formal';
+      document.getElementById('causa-admin-respuesta').value = adm.respuesta||'Sin respuesta';
+      toggleAdminFields();
+      const docs = c.docs || {};
+      ['dni','credencial','historia','emails','nota','cd','sincd','ordenes','cud','facturas','estudios','informes'].forEach(k => {
+        const el = document.getElementById('doc-' + k);
+        if (el) el.checked = !!docs[k];
+      });
+      const caut = c.cautelar || {};
+      document.getElementById('causa-caut-solicitada').value = caut.solicitada||'No';
+      document.getElementById('causa-caut-fecha-pres').value = caut.fechaPres||'';
+      document.getElementById('causa-caut-otorgada').value = caut.otorgada||'No';
+      document.getElementById('causa-caut-fecha-otorg').value = caut.fechaOtorg||'';
+      document.getElementById('causa-caut-cumplimiento').value = caut.cumplimiento||'Si';
+      toggleCautelarFields();
+      toggleCumplimiento();
+    }
+  } else {
+    ['causa-cliente','causa-caratula','causa-numero','causa-juzgado','causa-demandado'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('causa-jurisdiccion').value = '';
+    document.getElementById('causa-fecha-demanda').value = '';
+    if (casoId !== null && casoId !== undefined && casoId !== '') {
+      const caso = detalleCasos[casoId];
+      if (caso) {
+        document.getElementById('causa-cliente').value = caso.nombre||'';
+        document.getElementById('causa-caratula').value = (caso.nombre||'') + ' c/ ';
+      }
+    }
+    if (esAmparo) {
+      document.getElementById('causa-admin-agotada').value = 'No';
+      toggleAdminFields();
+      ['dni','credencial','historia','emails','nota','cd','sincd','ordenes','cud','facturas','estudios','informes'].forEach(k => {
+        const el = document.getElementById('doc-' + k);
+        if (el) el.checked = false;
+      });
+      document.getElementById('causa-caut-solicitada').value = 'No';
+      toggleCautelarFields();
+    }
+  }
+  openModal('modal-causa');
+}
+
+function editCausa(idx) {
+  const c = causas[idx];
+  abrirFormCausa(idx, c.tipo, c.casoId);
+}
+
+document.getElementById('causa-cancelar').onclick = () => closeModal('modal-causa');
+
+document.getElementById('causa-guardar').onclick = () => {
+  const overlay = document.getElementById('modal-causa');
+  const tipo = overlay.dataset.tipo;
+  const casoIdRaw = overlay.dataset.casoId;
+  const casoId = casoIdRaw !== '' ? parseInt(casoIdRaw) : null;
+  const esAmparo = tipo === 'amparo';
+
+  const cliente = document.getElementById('causa-cliente').value.trim();
+  const caratula = document.getElementById('causa-caratula').value.trim();
+  if (!cliente || !caratula) { toast('⚠ Completá cliente y carátula'); return; }
+
+  const obj = {
+    tipo,
+    casoId: editIdx.causa >= 0 ? causas[editIdx.causa].casoId : casoId,
+    cliente, caratula,
+    numeroCausa: document.getElementById('causa-numero').value.trim(),
+    fechaDemanda: document.getElementById('causa-fecha-demanda').value,
+    jurisdiccion: document.getElementById('causa-jurisdiccion').value,
+    juzgado: document.getElementById('causa-juzgado').value.trim(),
+    demandado: document.getElementById('causa-demandado').value.trim(),
+  };
+
+  if (esAmparo) {
+    obj.admin = {
+      agotada: document.getElementById('causa-admin-agotada').value,
+      fecha: document.getElementById('causa-admin-fecha').value,
+      forma: document.getElementById('causa-admin-forma').value,
+      respuesta: document.getElementById('causa-admin-respuesta').value,
+    };
+    obj.docs = {};
+    ['dni','credencial','historia','emails','nota','cd','sincd','ordenes','cud','facturas','estudios','informes'].forEach(k => {
+      obj.docs[k] = document.getElementById('doc-' + k)?.checked || false;
+    });
+    obj.cautelar = {
+      solicitada: document.getElementById('causa-caut-solicitada').value,
+      fechaPres: document.getElementById('causa-caut-fecha-pres').value,
+      otorgada: document.getElementById('causa-caut-otorgada').value,
+      fechaOtorg: document.getElementById('causa-caut-fecha-otorg').value,
+      cumplimiento: document.getElementById('causa-caut-cumplimiento').value,
+    };
+  }
+
+  if (editIdx.causa >= 0) causas[editIdx.causa] = obj; else causas.push(obj);
+  closeModal('modal-causa');
+  renderDetalleCasos();
+  renderCausas();
+  autoSave();
+  toast('✓ Causa guardada');
+};
+
+function delCausa(idx) {
+  if (!confirm('¿Eliminar esta causa?')) return;
+  causas.splice(idx, 1);
+  renderDetalleCasos();
+  renderCausas();
+  autoSave();
+  toast('✓ Causa eliminada');
+}
+
+function toggleAdminFields() {
+  const agotada = document.getElementById('causa-admin-agotada').value === 'Si';
+  ['causa-admin-fecha-wrap','causa-admin-forma-wrap','causa-admin-respuesta-wrap'].forEach(id => {
+    document.getElementById(id).style.display = agotada ? '' : 'none';
+  });
+}
+
+function toggleCautelarFields() {
+  const sol = document.getElementById('causa-caut-solicitada').value === 'Si';
+  document.getElementById('caut-fecha-pres-wrap').style.display = sol ? '' : 'none';
+  document.getElementById('caut-otorgada-wrap').style.display = sol ? '' : 'none';
+  if (sol) toggleCumplimiento();
+  else {
+    document.getElementById('caut-fecha-otorg-wrap').style.display = 'none';
+    document.getElementById('caut-cumplimiento-wrap').style.display = 'none';
+  }
+}
+
+function toggleCumplimiento() {
+  const otorgada = document.getElementById('causa-caut-otorgada').value === 'Si';
+  document.getElementById('caut-fecha-otorg-wrap').style.display = otorgada ? '' : 'none';
+  document.getElementById('caut-cumplimiento-wrap').style.display = otorgada ? '' : 'none';
+}
+
+// ══════════════════════════════════════════
+//  CSV EXPORT
+// ══════════════════════════════════════════
+function exportCSV(data, keys, filename) {
+  if (!data.length) { toast('⚠ No hay datos para exportar'); return; }
+  let csv = keys.join(',') + '\n';
+  data.forEach(row => { csv += keys.map(k => `"${row[k] || ''}"`).join(',') + '\n'; });
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = filename + '.csv';
+  a.click();
+}
+
+// ══════════════════════════════════════════
+//  SAVE / LOAD
+// ══════════════════════════════════════════
+function autoSave() {
+  try {
+    localStorage.setItem('planificadorJuridicoAuto', JSON.stringify({ clientes, detalleCasos, reuniones, tareas, presupuestos, causas }));
+  } catch(e) {}
+}
+
+function autoLoad() {
+  try {
+    const saved = localStorage.getItem('planificadorJuridicoAuto');
+    if (!saved) return;
+    const d = JSON.parse(saved);
+    clientes = d.clientes || clientes;
+    detalleCasos = d.detalleCasos || detalleCasos;
+    reuniones = d.reuniones || reuniones;
+    tareas = d.tareas || tareas;
+    presupuestos = d.presupuestos || presupuestos;
+    causas = d.causas || causas;
+  } catch(e) {}
+}
+
+function exportarTodo() {
+  const d = { clientes, detalleCasos, reuniones, tareas, presupuestos, causas };
+  const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'planificador_savarese_' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  toast('✓ Datos exportados');
+}
+
+function importarTodo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (d.clientes) clientes = d.clientes;
+      if (d.detalleCasos) detalleCasos = d.detalleCasos;
+      if (d.reuniones) reuniones = d.reuniones;
+      if (d.tareas) tareas = d.tareas;
+      if (d.presupuestos) presupuestos = d.presupuestos;
+      if (d.causas) causas = d.causas;
+      renderAll();
+      toast('✓ Datos importados');
+    } catch { toast('⚠ Error al leer el archivo'); }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// Auto-guardado
+document.body.addEventListener('click', e => {
+  if (['BUTTON','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) autoSave();
+}, true);
+
+// ══════════════════════════════════════════
+//  PWA INSTALL
+// ══════════════════════════════════════════
+let deferredPrompt = null;
+const installBanner = document.getElementById('install-banner');
+const btnInstall = document.getElementById('btn-install');
+const btnDismiss = document.getElementById('btn-install-dismiss');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBanner.classList.add('show');
+});
+
+btnInstall.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  installBanner.classList.remove('show');
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  if (outcome === 'accepted') toast('✓ App instalada correctamente');
+});
+
+btnDismiss.addEventListener('click', () => {
+  installBanner.classList.remove('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  installBanner.classList.remove('show');
+  toast('✓ App instalada en tu pantalla de inicio');
+});
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+autoLoad();
+renderAll();
+document.getElementById('btn-fab').style.display = 'none'; // Inicio no tiene FAB
+</script>
+</body>
+</html>
